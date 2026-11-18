@@ -6,5 +6,5 @@ Explicación: Aplica una función celda por celda sobre todo el DataFrame (en Pa
 import pandas as pd
 
 df_num = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})
-formateado = df_num.applymap(lambda x: f"{x} pts")
+formateado = df_num.map(lambda x: f"{x} pts")
 print(formateado)
