@@ -1,0 +1,5 @@
+scikit-fuzzy
+matplotlib
+scipy
+networkx
+nbconvert[webpdf]
