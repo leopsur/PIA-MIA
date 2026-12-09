@@ -1,0 +1,213 @@
+# Base de Conocimiento - Diagnóstico de Bicicleta Eléctrica
+# Fuentes: Guías Park Tool (Cambio trasero, Cadena, Frenos de disco hidráulicos)
+
+preguntas:
+  # --- Cambio trasero (C1-C13) ---
+  salta_en_todas: "¿La cadena salta en todas las combinaciones de marchas?"
+  salta_en_una_o_dos: "¿La cadena salta al apretar solo en una o dos marchas (las más usadas)?"
+  lento_hacia_dentro: "¿Cuesta subir a los piñones grandes (hacia dentro)?"
+  lento_hacia_fuera: "¿Cuesta bajar a los piñones pequeños (hacia fuera)?"
+  cable_no_vuelve: "¿Cuesta que el cable vuelva al soltarlo desde la maneta?"
+  patilla_no_paralela: "Mirando desde detrás, ¿la patilla del desviador no está paralela a la rueda?"
+  marchas_no_se_mantienen: "¿Las marchas saltan solas a otra posición?"
+  ruido_al_pedalear: "¿El cambio va perezoso y la cadena hace ruido al pedalear?"
+  piezas_cambiadas: "¿Ha empezado a fallar después de cambiar alguna pieza?"
+
+  # --- Cadena (K1-K6) ---
+  resbala_bajo_carga: "¿La cadena resbala bajo carga de forma repetida al apretar los pedales?"
+  transmision_11v_o_mas: "¿La transmisión tiene 11 velocidades o más?"
+  transmision_10v_o_menos: "¿La transmisión tiene 10 velocidades o menos?"
+  una_velocidad: "¿La bicicleta es de una sola velocidad?"
+  desgaste_0_5: "Con el medidor de cadena, ¿el desgaste llega al menos al 0,5%?"
+  desgaste_0_75: "Con el medidor de cadena, ¿el desgaste llega al menos al 0,75%?"
+  desgaste_1_0: "Con el medidor de cadena, ¿el desgaste llega al menos al 1,0%?"
+
+  # --- Frenos de disco hidráulicos (F1-F9) ---
+  pastilla_roza: "¿La pastilla roza el disco al girar la rueda?"
+  rueda_mal_asentada: "Con la bici en el suelo, ¿la rueda estaba mal asentada en el cierre?"
+  arandelas_no_previstas: "¿Hay arandelas montadas en la pinza que el freno no prevé?"
+  disco_con_holgura: "¿El disco tiene holgura en sus tornillos o anillo de cierre?"
+  holgura_rueda: "Al mover la rueda hacia los lados, ¿tiene holgura en el buje?"
+  pastillas_gastadas: "¿Las pastillas están gastadas?"
+  disco_doblado: "Al girar la rueda, ¿se ve el disco doblado?"
+  pinza_desalineada: "¿La pinza queda desalineada respecto al disco?"
+  pistones_sucios: "¿Los pistones se quedan pegados por polvo o suciedad?"
+  soportes_no_escuadrados: "Tras probar todo lo anterior, ¿la pinza sigue sin alinearse de ninguna forma?"
+
+incompatibles:
+  - [salta_en_todas, salta_en_una_o_dos]
+  - [transmision_11v_o_mas, transmision_10v_o_menos]
+  - [transmision_11v_o_mas, una_velocidad]
+  - [transmision_10v_o_menos, una_velocidad]
+
+reglas:
+  # ================= SUBSISTEMA 1: CAMBIO TRASERO =================
+  - id: C1a
+    si: [salta_en_todas]
+    entonces: indexado_mal_ajustado
+    prioridad: 10
+  - id: C1b
+    si: [indexado_mal_ajustado]
+    entonces: accion_reajustar_indexado
+    prioridad: 10
+
+  # C2 tiene 2 premisas (mayor especificidad) y prioridad 20 frente a C3 y C4 (prioridad 10)
+  - id: C2a
+    si: [lento_hacia_dentro, lento_hacia_fuera]
+    entonces: rozamiento_en_cable
+    prioridad: 20
+    anula: [C3a, C4a]
+  - id: C2b
+    si: [rozamiento_en_cable]
+    entonces: accion_limpiar_lubricar_o_cambiar_cable
+    prioridad: 20
+
+  - id: C3a
+    si: [lento_hacia_dentro]
+    entonces: cable_con_holgura
+    prioridad: 10
+  - id: C3b
+    si: [cable_con_holgura]
+    entonces: accion_girar_tensor_antihorario
+    prioridad: 10
+
+  - id: C4a
+    si: [lento_hacia_fuera]
+    entonces: maneta_demasiado_hacia_dentro
+    prioridad: 10
+  - id: C4b
+    si: [maneta_demasiado_hacia_dentro]
+    entonces: accion_girar_tensor_horario
+    prioridad: 10
+
+  - id: C5a
+    si: [salta_en_una_o_dos]
+    entonces: pinones_y_cadena_desgastados
+    prioridad: 10
+  - id: C5b
+    si: [pinones_y_cadena_desgastados]
+    entonces: accion_revisar_y_cambiar_pinones_y_cadena
+    prioridad: 10
+
+  - id: C6a
+    si: [cable_no_vuelve]
+    entonces: rozamiento_interno_cable
+    prioridad: 10
+  - id: C6b
+    si: [rozamiento_interno_cable]
+    entonces: accion_montar_cable_y_funda_nuevos
+    prioridad: 10
+
+  - id: C9a
+    si: [patilla_no_paralela]
+    entonces: patilla_desviador_doblada
+    prioridad: 10
+  - id: C9b
+    si: [patilla_desviador_doblada]
+    entonces: accion_enderezar_patilla_con_herramienta
+    prioridad: 10
+
+  - id: C11a
+    si: [marchas_no_se_mantienen]
+    entonces: trinquetes_maneta_gastados_o_sucios
+    prioridad: 10
+  - id: C11b
+    si: [trinquetes_maneta_gastados_o_sucios]
+    entonces: accion_lavar_mecanismo_o_cambiar_maneta
+    prioridad: 10
+
+  - id: C12a
+    si: [ruido_al_pedalear]
+    entonces: cadena_seca
+    prioridad: 10
+  - id: C12b
+    si: [cadena_seca]
+    entonces: accion_lubricar_cadena
+    prioridad: 10
+
+  - id: C13a
+    si: [piezas_cambiadas]
+    entonces: componentes_incompatibles
+    prioridad: 10
+  - id: C13b
+    si: [componentes_incompatibles]
+    entonces: accion_usar_componentes_mismo_sistema
+    prioridad: 10
+
+  # ================= SUBSISTEMA 2: CADENA =================
+  - id: D1
+    si: [desgaste_1_0]
+    entonces: desgaste_0_75
+    prioridad: 30
+  - id: D2
+    si: [desgaste_0_75]
+    entonces: desgaste_0_5
+    prioridad: 30
+
+  - id: K1
+    si: [resbala_bajo_carga]
+    entonces: accion_medir_desgaste_cadena
+    prioridad: 10
+  - id: K4
+    si: [desgaste_0_5, transmision_11v_o_mas]
+    entonces: accion_cambiar_cadena
+    prioridad: 15
+  - id: K5
+    si: [desgaste_0_75, transmision_10v_o_menos]
+    entonces: accion_cambiar_cadena
+    prioridad: 15
+  - id: K6
+    si: [desgaste_1_0, una_velocidad]
+    entonces: accion_cambiar_cadena
+    prioridad: 15
+
+  # ================= SUBSISTEMA 3: FRENOS HIDRÁULICOS =================
+  # Ordenadas de comprobación más sencilla a más compleja
+  - id: F2a
+    si: [pastilla_roza, rueda_mal_asentada]
+    entonces: causa_rueda_mal_asentada
+    prioridad: 19
+  - id: F2b
+    si: [causa_rueda_mal_asentada]
+    entonces: accion_asentar_rueda_y_apretar_cierre
+    prioridad: 19
+
+  - id: F9
+    si: [pastilla_roza, arandelas_no_previstas]
+    entonces: accion_quitar_arandelas_freno
+    prioridad: 18
+
+  - id: F4
+    si: [pastilla_roza, disco_con_holgura]
+    entonces: accion_apretar_tornillos_disco
+    prioridad: 17
+
+  - id: F5
+    si: [pastilla_roza, holgura_rueda]
+    entonces: accion_corregir_holgura_buje
+    prioridad: 16
+
+  - id: F7
+    si: [pastilla_roza, pastillas_gastadas]
+    entonces: accion_cambiar_pastillas
+    prioridad: 15
+
+  - id: F3
+    si: [pastilla_roza, disco_doblado]
+    entonces: accion_enderezar_o_cambiar_disco
+    prioridad: 14
+
+  - id: F1
+    si: [pastilla_roza, pinza_desalineada]
+    entonces: accion_centrar_pinza_freno
+    prioridad: 13
+
+  - id: F6
+    si: [pastilla_roza, pistones_sucios]
+    entonces: accion_limpiar_pistones
+    prioridad: 12
+
+  - id: F8
+    si: [pastilla_roza, soportes_no_escuadrados]
+    entonces: accion_refrentar_soportes_cuadro
+    prioridad: 11
