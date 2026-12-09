@@ -1,0 +1,95 @@
+# Casos de prueba sacados del dosier de Bicicleta Eléctrica
+casos:
+  - id: P1
+    descripcion: "La cadena salta en todas las marchas (fila C1)"
+    respuestas:
+      salta_en_todas: si
+    espera: [indexado_mal_ajustado, accion_reajustar_indexado]
+    no_espera: [accion_revisar_y_cambiar_pinones_y_cadena]
+
+  - id: P2
+    descripcion: "Cambio lento solo hacia piñones grandes (fila C3)"
+    respuestas:
+      lento_hacia_dentro: si
+      lento_hacia_fuera: no
+    espera: [cable_con_holgura, accion_girar_tensor_antihorario]
+    no_espera: [accion_girar_tensor_horario]
+
+  - id: P3
+    descripcion: "Cambio lento solo hacia piñones pequeños (fila C4)"
+    respuestas:
+      lento_hacia_dentro: no
+      lento_hacia_fuera: si
+    espera: [maneta_demasiado_hacia_dentro, accion_girar_tensor_horario]
+    no_espera: [accion_girar_tensor_antihorario]
+
+  - id: P4
+    descripcion: "Caso límite: cambio lento en ambos sentidos (C2 vence a C3 y C4)"
+    respuestas:
+      lento_hacia_dentro: si
+      lento_hacia_fuera: si
+    espera: [rozamiento_en_cable, accion_limpiar_lubricar_o_cambiar_cable]
+    no_espera: [accion_girar_tensor_antihorario, accion_girar_tensor_horario]
+
+  - id: P5
+    descripcion: "Salto bajo carga solo en una o dos marchas más usadas (fila C5)"
+    respuestas:
+      salta_en_una_o_dos: si
+    espera: [pinones_y_cadena_desgastados, accion_revisar_y_cambiar_pinones_y_cadena]
+    no_espera: [accion_reajustar_indexado]
+
+  - id: P6
+    descripcion: "Patilla del desviador no paralela a la rueda (fila C9)"
+    respuestas:
+      patilla_no_paralela: si
+    espera: [patilla_desviador_doblada, accion_enderezar_patilla_con_herramienta]
+
+  - id: P7
+    descripcion: "Cadena resbala bajo carga sin medir aún (fila K1)"
+    respuestas:
+      resbala_bajo_carga: si
+    espera: [accion_medir_desgaste_cadena]
+    no_espera: [accion_cambiar_cadena]
+
+  - id: P8
+    descripcion: "Desgaste del 0,5% en transmisión de 11 velocidades o más (fila K4)"
+    respuestas:
+      desgaste_0_5: si
+      transmision_11v_o_mas: si
+    espera: [accion_cambiar_cadena]
+
+  - id: P9
+    descripcion: "Caso límite: desgaste del 0,5% en 10v o menos (no debe cambiar cadena)"
+    respuestas:
+      desgaste_0_5: si
+      transmision_10v_o_menos: si
+    espera: []
+    no_espera: [accion_cambiar_cadena]
+
+  - id: P10
+    descripcion: "Caso límite: desgaste del 1,0% en 11v+ (herencia D1 -> D2 -> K4)"
+    respuestas:
+      desgaste_1_0: si
+      transmision_11v_o_mas: si
+    espera: [desgaste_0_75, desgaste_0_5, accion_cambiar_cadena]
+
+  - id: P11
+    descripcion: "Freno roza por rueda mal asentada (fila F2)"
+    respuestas:
+      pastilla_roza: si
+      rueda_mal_asentada: si
+    espera: [causa_rueda_mal_asentada, accion_asentar_rueda_y_apretar_cierre]
+    no_espera: [accion_centrar_pinza_freno]
+
+  - id: P12
+    descripcion: "Freno roza por pinza desalineada tras descartar causas previas (fila F1)"
+    respuestas:
+      pastilla_roza: si
+      pinza_desalineada: si
+    espera: [accion_centrar_pinza_freno]
+
+  - id: P13
+    descripcion: "Bicicleta sin síntomas: no debe concluir ninguna acción"
+    respuestas: {}
+    espera: []
+    no_espera: [accion_reajustar_indexado, accion_cambiar_cadena, accion_centrar_pinza_freno]
